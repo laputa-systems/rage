@@ -1,5 +1,7 @@
 # Verification
 
+`make clean` removes this checkout’s build output in `./target`. It refuses symlinks and ordinary files at those paths.
+
 Source builds and release procedures: [docs/debian.md](docs/debian.md).
 
 Run `make test` for the workspace's default-feature test suite and `make lint` for Clippy across workspace targets. Set `TMPDIR=$PWD/.work/tmp` after creating that directory. On a loaded macOS arm64 host the cold test took 213 s, a consecutive warm test 36 s, and lint 627 s including build-lock wait; these are observations, not performance gates.

@@ -49,7 +49,7 @@ modes and musl build modes in `tools/test_delivery.sh`.
 ### RAGE-10 · P3 · The plugin round trip test is unverified under make test-ci and the musl release lane
 
 - **Area:** tests
-- **Where:** Makefile test-ci; rage/tests/plugin_roundtrip.rs; .github/workflows/release.yml:90,109
+- **Where:** Makefile test-ci; rage/tests/plugin_roundtrip.rs; the two `make test-ci` steps in .github/workflows/release.yml
 - **Problem:** rage/tests/plugin_roundtrip.rs needs the age-plugin-unencrypted example beside the rage test binary. make test builds it, and make test-ci now builds the release example, but test-ci needs a built dist binary and the musl docker lane, neither of which could run here, so where the example lands for a --target or musl-cargo build is unverified.
 - **Recommendation:** Run make test-ci in the next release workflow dispatch and, if the example path differs, resolve it from CARGO_BIN_EXE_rage's profile directory or build it from the test with cargo.
 - **Fix with:** deslop

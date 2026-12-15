@@ -67,7 +67,7 @@ modes and musl build modes in `tools/test_delivery.sh`.
 ### RAGE-11 · P4 · Drop the unused optional num-traits dependency of age
 
 - **Area:** Needs owner · age cargo features
-- **Where:** age/Cargo.toml:61, age/Cargo.toml:110
+- **Where:** age/Cargo.toml:60, age/Cargo.toml:109
 - **Problem:** Nothing in age, rage, or their tests references num_traits: cargo check -p age --all-features --all-targets succeeds with the dependency and its entry in the ssh feature removed. But num-traits is an optional dependency, so it also defines the implicit feature age/num-traits, a public Cargo surface for downstream crates that enable it by name.
 - **Recommendation:** Owner decides whether the implicit feature counts as a supported contract. If not, remove the dependency and its ssh feature entry; this is a walk-back of that feature name only.
 - **Fix with:** dead-code-archaeology

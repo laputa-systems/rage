@@ -221,7 +221,7 @@ fn ssh_rsa_pubkey(max_size: usize) -> impl Fn(&str) -> IResult<&str, ParsedRecip
             map_opt(
                 str_while_encoded(BASE64_STANDARD_NO_PAD),
                 |ssh_key| match read_ssh::rsa_pubkey(max_size)(&ssh_key) {
-                    Ok((_, Some(pk))) => Some(if pk.n().bits() < 2048 {
+                    Ok((_, Some(pk))) => Some(if pk.n().bit_width() < 2048 {
                         ParsedRecipient::RsaModulusTooSmall
                     } else {
                         ParsedRecipient::Supported(Recipient::SshRsa(ssh_key, pk))

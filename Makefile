@@ -17,7 +17,7 @@ test:
 
 check:
 	@mkdir -p .work/tmp
-	TMPDIR="$(CURDIR)/.work/tmp" cargo clippy --workspace --all-targets -- -D warnings
+	TMPDIR="$(CURDIR)/.work/tmp" CARGO_BUILD_WARNINGS=deny cargo check --workspace --all-targets
 	TMPDIR="$(CURDIR)/.work/tmp" cargo build --quiet -p age-plugin --example age-plugin-unencrypted
 	TMPDIR="$(CURDIR)/.work/tmp" cargo test --workspace --lib --tests
 
@@ -46,7 +46,7 @@ verify-release:
 	fi
 
 lint:
-	cargo clippy --workspace --all-targets -- -D warnings
+	CARGO_BUILD_WARNINGS=deny cargo check --workspace --all-targets
 
 publish:
 	./tools/publish_age_core.sh

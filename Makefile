@@ -1,10 +1,14 @@
 NAME       := rage
+
+# Builds use Forge when it is on PATH (the buildlib forge tool installs it),
+# and plain cargo otherwise.
+CARGO ?= $(if $(shell command -v forge 2>/dev/null),forge,cargo)
 TEST_TARGETS := --lib --tests
 HOST       := $(shell rustc -vV | awk '/^host:/ {print $$2}')
 TARGET     ?= $(subst -unknown-linux-gnu,-unknown-linux-musl,$(HOST))
 TARGET_ENV := $(shell printf '%s' "$(TARGET)" | tr '[:lower:]-' '[:upper:]_')
 CARGO_CMD  := $(if $(findstring -linux-musl,$(TARGET)),$(shell command -v musl-cargo 2>/dev/null || printf cargo),cargo)
-cargo = $(if $(findstring -linux-musl,$(TARGET)),,$(if $(filter release-static test,$(1)),CARGO_TARGET_$(TARGET_ENV)_LINKER=clang ,)$(if $(filter release-static,$(1)),RUSTFLAGS="-Cpanic=abort")) MUSL_TARGET="$(TARGET)" MUSL_BUILD_MODE="$(1)" $(CARGO_CMD)
+cargo = $(if $(findstring -linux-musl,$(TARGET)),,$(if $(filter release-static test,$(1)),CARGO_TARGET_$(TARGET_ENV)_LINKER=clang ,)$(if $(filter release-static,$(1)),RUSTFLAGS="-Cpanic=abort")) MUSL_TARGET="$(TARGET)" MUSL_BUILD_MODE="$(1)" $(if $(filter release-static,$(1)),$(CARGO_CMD),$(CARGO))
 
 .PHONY: build test check test-ci release verify-release install lint publish bench bench-check bench-list
 
@@ -17,9 +21,9 @@ test:
 
 check:
 	@mkdir -p .work/tmp
-	TMPDIR="$(CURDIR)/.work/tmp" CARGO_BUILD_WARNINGS=deny cargo check --workspace --all-targets
-	TMPDIR="$(CURDIR)/.work/tmp" cargo build --quiet -p age-plugin --example age-plugin-unencrypted
-	TMPDIR="$(CURDIR)/.work/tmp" cargo test --workspace --lib --tests
+	TMPDIR="$(CURDIR)/.work/tmp" CARGO_BUILD_WARNINGS=deny $(CARGO) check --workspace --all-targets
+	TMPDIR="$(CURDIR)/.work/tmp" $(CARGO) build --quiet -p age-plugin --example age-plugin-unencrypted
+	TMPDIR="$(CURDIR)/.work/tmp" $(CARGO) test --workspace --lib --tests
 
 test-ci:
 	@test -x "target/$(TARGET)/dist/$(NAME)"
@@ -46,7 +50,7 @@ verify-release:
 	fi
 
 lint:
-	CARGO_BUILD_WARNINGS=deny cargo check --workspace --all-targets
+	CARGO_BUILD_WARNINGS=deny $(CARGO) check --workspace --all-targets
 
 publish:
 	./tools/publish_age_core.sh

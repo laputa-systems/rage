@@ -1,8 +1,8 @@
 ##! Build one rage release target, and with --test run rage's tests for it. Run it with bootstrap/buildlib-tasks.
 const RELEASE = ["build", "--locked", "--profile", "dist", "-p", "rage", "-Z", "build-std=std", "-Z", "build-std-features="]
 # The plugin round trip runs this example from beside the rage that the tests build.
-const PLUGIN = ["build", "--locked", "--quiet", "-p", "age-plugin", "--example", "age-plugin-unencrypted"]
-const TEST = ["test", "--locked", "--quiet", "-p", "rage"]
+const PLUGIN = ["build", "--locked", "--quiet", "--release", "-p", "age-plugin", "--example", "age-plugin-unencrypted"]
+const TEST = ["test", "--locked", "--quiet", "--release", "-p", "rage"]
 
 proc run_program(program: Str, arguments: List[Str]) -> Result[Unit, Error] {
   let status = process.run(process.command_argv(program, arguments))?
@@ -24,8 +24,11 @@ proc linux_release(target: Str, test: Bool) -> Result[Unit, Error] {
   print fp"{binary}.crabc-link.json".read_text()?
   if test {
     let std = ["-Z", "build-std=std"]
-    crabc_cargo(target, [], PLUGIN + std)?
-    crabc_cargo(target, [], TEST + std)?
+    # The release profile aborts on panic, which a test build of std cannot link.
+    env ({CARGO_PROFILE_RELEASE_PANIC: "unwind"}) {
+      crabc_cargo(target, [], PLUGIN + std)?
+      crabc_cargo(target, [], TEST + std)?
+    }
   }
   fp"{binary}".copy(to: fp"rage-{target}-static", overwrite: true)?
 }
@@ -37,8 +40,8 @@ proc macos_release(target: Str, test: Bool) -> Result[Unit, Error] {
       run_program("cargo", ["cargo"] + RELEASE + ["--target", target])?
     }
     if test {
-      run_program("cargo", ["cargo"] + PLUGIN + ["--release"])?
-      run_program("cargo", ["cargo"] + TEST + ["--release"])?
+      run_program("cargo", ["cargo"] + PLUGIN)?
+      run_program("cargo", ["cargo"] + TEST)?
     }
   }
   fp"target/{target}/dist/rage".copy(to: fp"rage-{target}", overwrite: true)?

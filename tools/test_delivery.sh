@@ -5,7 +5,7 @@ root=$(CDPATH='' cd -P "$(dirname "$0")/.." && pwd -P)
 mkdir -p "$root/.work/tmp"
 fixture=$(mktemp -d "$root/.work/tmp/delivery-test.XXXXXX")
 trap 'rm -rf "$fixture"' EXIT
-mkdir -p "$fixture/bin" "$fixture/dist"
+mkdir "$fixture/dist"
 jaq --from yaml -r '.jobs.release.steps[] | select(.name == "Validate and package release artifacts") | .run' \
   "$root/.github/workflows/release.yml" > "$fixture/package.sh"
 for spec in \
@@ -41,27 +41,4 @@ PY
   "$destination/$binary"
 done
 
-cat > "$fixture/bin/musl-cargo" <<'STUB'
-#!/bin/sh
-set -eu
-case "$MUSL_BUILD_MODE" in
-  static|test|driver|release-static) ;;
-  *) echo "musl-cargo: unknown build mode: $MUSL_BUILD_MODE" >&2; exit 2 ;;
-esac
-printf '%s\n' "$*" "$MUSL_TARGET" "$MUSL_BUILD_MODE" > "$CARGO_LOG"
-STUB
-chmod +x "$fixture/bin/musl-cargo"
-export PATH="$fixture/bin:$PATH" CARGO_LOG="$fixture/cargo.log"
-unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
-cd "$fixture"
-make -s -f "$root/Makefile" TARGET=x86_64-unknown-linux-musl build
-rg -x 'build' "$CARGO_LOG"
-rg -x 'static' "$CARGO_LOG"
-rg -x 'x86_64-unknown-linux-musl' "$CARGO_LOG"
-make -s -f "$root/Makefile" TARGET=x86_64-unknown-linux-musl test
-rg -x 'test --quiet' "$CARGO_LOG"
-rg -x 'test' "$CARGO_LOG"
-make -s -f "$root/Makefile" TARGET=x86_64-unknown-linux-musl release
-rg -- '^build --profile dist -p rage ' "$CARGO_LOG"
-rg -x 'release-static' "$CARGO_LOG"
 printf '%s\n' 'delivery regression checks passed'

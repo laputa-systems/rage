@@ -6,18 +6,15 @@ CARGO ?= $(if $(shell command -v forge 2>/dev/null),forge,cargo)
 TEST_TARGETS := --lib --tests
 HOST       := $(shell rustc -vV | awk '/^host:/ {print $$2}')
 TARGET     ?= $(subst -unknown-linux-gnu,-unknown-linux-musl,$(HOST))
-TARGET_ENV := $(shell printf '%s' "$(TARGET)" | tr '[:lower:]-' '[:upper:]_')
-CARGO_CMD  := $(if $(findstring -linux-musl,$(TARGET)),$(shell command -v musl-cargo 2>/dev/null || printf cargo),cargo)
-cargo = $(if $(findstring -linux-musl,$(TARGET)),,$(if $(filter release-static test,$(1)),CARGO_TARGET_$(TARGET_ENV)_LINKER=clang ,)$(if $(filter release-static,$(1)),RUSTFLAGS="-Cpanic=abort")) MUSL_TARGET="$(TARGET)" MUSL_BUILD_MODE="$(1)" $(if $(filter release-static,$(1)),$(CARGO_CMD),$(CARGO))
 
-.PHONY: build test check test-ci release verify-release install lint publish bench bench-check bench-list
+.PHONY: build test check release qualify install lint publish bench bench-check bench-list
 
 build:
-	$(call cargo,static) build
+	$(CARGO) build
 
 test:
-	$(call cargo,test) build --quiet -p age-plugin --example age-plugin-unencrypted
-	$(call cargo,test) test --quiet
+	$(CARGO) build --quiet -p age-plugin --example age-plugin-unencrypted
+	$(CARGO) test --quiet
 
 check:
 	@mkdir -p .work/tmp
@@ -25,29 +22,13 @@ check:
 	TMPDIR="$(CURDIR)/.work/tmp" $(CARGO) build --quiet -p age-plugin --example age-plugin-unencrypted
 	TMPDIR="$(CURDIR)/.work/tmp" $(CARGO) test --workspace --lib --tests
 
-test-ci:
-	@test -x "target/$(TARGET)/dist/$(NAME)"
-	$(call cargo,test) build --quiet --release -p age-plugin --example age-plugin-unencrypted
-	$(call cargo,test) test --quiet --release -p $(NAME)
-
+# Builds a release. On Linux it links the pinned Crabc libc.
 release:
-	$(call cargo,release-static) clean -p $(NAME) --profile dist --target $(TARGET)
-	$(call cargo,release-static) build --profile dist -p $(NAME) \
-	  -Z build-std=std \
-	  -Z build-std-features= \
-	  --target $(TARGET)
+	bootstrap/buildlib-tasks tasks/build.xsh $(TARGET)
 
-verify-release:
-	@test -f "target/$(TARGET)/dist/$(NAME)"
-	@if echo "$(TARGET)" | grep -q -- '-linux-musl$$'; then \
-		command -v readelf >/dev/null || { echo 'readelf is required for release verification'; exit 1; }; \
-		file "target/$(TARGET)/dist/$(NAME)" | grep -Eq 'static-pie linked|statically linked' || { echo 'release is not statically linked'; exit 1; }; \
-		file "target/$(TARGET)/dist/$(NAME)" | grep -q 'stripped' || { echo 'release is not stripped'; exit 1; }; \
-		! readelf -l "target/$(TARGET)/dist/$(NAME)" | grep -q INTERP || { echo 'release has a dynamic ELF interpreter'; exit 1; }; \
-		! readelf -d "target/$(TARGET)/dist/$(NAME)" | grep -q NEEDED || { echo 'release has dynamic dependencies'; exit 1; }; \
-	else \
-		echo "Skipping ELF checks for $(TARGET)"; \
-	fi
+# Builds a release and runs rage's tests for the same target.
+qualify:
+	bootstrap/buildlib-tasks tasks/build.xsh $(TARGET) --test
 
 lint:
 	CARGO_BUILD_WARNINGS=deny $(CARGO) check --workspace --all-targets

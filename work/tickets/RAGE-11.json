@@ -1,0 +1,16 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/rage",
+    "id": "RAGE-11"
+  },
+  "title": "Drop the unused optional num-traits dependency of age",
+  "priority": "P4",
+  "state": "open",
+  "problem": "Nothing in age, rage, or their tests references num_traits: cargo check -p age --all-features --all-targets succeeds with the dependency and its entry in the ssh feature removed. But num-traits is an optional dependency, so it also defines the implicit feature age/num-traits, a public Cargo surface for downstream crates that enable it by name. Where: age/Cargo.toml:60, age/Cargo.toml:109. Area: Needs owner · age cargo features.",
+  "recommendation": "Owner decides whether the implicit feature counts as a supported contract. If not, remove the dependency and its ssh feature entry; this is a walk-back of that feature name only.",
+  "decision_ids": [
+    "RAGE-11/num-traits-feature"
+  ]
+}

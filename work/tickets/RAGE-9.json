@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/rage",
+    "id": "RAGE-9"
+  },
+  "title": "Benchmark results have no budget, baseline or allocation attribution",
+  "priority": "P3",
+  "state": "open",
+  "problem": "Runs print timings and exit 0 whatever they measure, so a slowdown fails nothing. No baseline file is kept, although rustybench can write and check one (baseline, diff, check), and nothing records allocations or peak memory for the stream paths. Each result is also not stamped with the commit or host load, so a busy-host number cannot be told from a quiet one afterwards. Where: age/benches/, tools/bench.sh.",
+  "recommendation": "Keep a host-keyed baseline for the Change tier and report paired ratios with rustybench diff; add allocation counters to the throughput workloads. Gate nothing until a quiet-host spread is measured.",
+  "scope": [
+    "age/benches",
+    "tools/bench.sh"
+  ]
+}

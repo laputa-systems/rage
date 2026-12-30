@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/rage",
+    "id": "RAGE-7"
+  },
+  "title": "Delivery regression script is outside make test and CI, and needs GNU tar",
+  "priority": "P3",
+  "state": "open",
+  "problem": "RAGE-4 (release archive modes) and RAGE-5 (musl build modes) are guarded only by tools/test_delivery.sh. Neither make test nor ci.yml runs it, and it needs GNU tar (--sort, --mtime), jaq and rg, so on macOS (bsdtar) it exits 1 at the package step. On this host the mode and musl-mode assertions were reproduced only through a bsdtar shim and by running the Makefile half directly.",
+  "recommendation": "Run the script in the ubuntu CI job (or a dedicated step) once jaq is available there, and state the GNU tar requirement in its header.",
+  "scope": [
+    "tools/test_delivery.sh",
+    ".github/workflows/ci.yml"
+  ]
+}

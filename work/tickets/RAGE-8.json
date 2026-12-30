@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/rage",
+    "id": "RAGE-8"
+  },
+  "title": "No benchmark covers a rage user journey, passphrase, SSH or armor paths",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The two harnesses time x25519 header parsing (empty payload, 1-9 recipients) and x25519 encrypt/decrypt of constant bytes through the library. Nothing times the rage binary end to end (startup, file to file, stdin to stdout), scrypt passphrase decryption (work-factor bound), ssh-rsa/ssh-ed25519 recipients and identities, armor, the async reader, or a plugin round trip. A regression in any of these, including the I/O paths this fork rewrote (output identity check, identity replay), passes unnoticed. Where: age/benches/, rage/.",
+  "recommendation": "Add a Change-tier workload per outcome, starting with rage encrypt and decrypt of a 1 MiB file through the built binary, and a passphrase decrypt at the default work factor.",
+  "scope": [
+    "age/benches",
+    "rage"
+  ]
+}

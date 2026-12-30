@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/rage",
+    "id": "RAGE-6"
+  },
+  "title": "Report sub-1024-bit RSA recipients as weak keys",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The upgraded RSA parser rejects moduli below 1024 bits before the existing 2048-bit weak-key classification. A generated 768-bit SSH RSA recipient makes the built rage binary report unsupported ssh-rsa instead of the specific weak-key error; the public ParseRecipientKeyError contract also distinguishes RsaModulusTooSmall. Where: age/src/ssh.rs:511; age/src/ssh/recipient.rs:224.",
+  "recommendation": "Preserve rejection while classifying sub-1024-bit RSA recipients as weak, with a regression covering both sides of the RSA library minimum.",
+  "scope": [
+    "age/src/ssh.rs",
+    "age/src/ssh/recipient.rs"
+  ]
+}

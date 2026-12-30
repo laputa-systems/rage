@@ -38,9 +38,10 @@ sh tools/test_publish_age_core.sh
 
 ## Build release binaries
 
-[`Makefile`](../Makefile) owns `release`, `verify-release`, `test-ci`, and `install`.
-On Linux, build inside the llvm musl toolchain image pinned by `MUSL_IMAGE` in the
-release workflow; it supplies musl, LLVM, Rust source, and the `musl-cargo` wrapper. The release workflow in
+[`Makefile`](../Makefile) owns `release`, `qualify`, and `install`.
+`make release` runs `tasks/build.xsh`. On Linux, Buildlib links the static Crabc libc
+pinned in `tasks/crabc.lock.json` and rejects any other library; this needs `mold`.
+`make qualify` also runs rage's tests, linked the same way. The release workflow in
 [`.github/workflows/release.yml`](../.github/workflows/release.yml) contains the
 native target commands for Linux x86-64, Linux arm64, and macOS arm64.
 

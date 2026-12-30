@@ -3,3 +3,5 @@
 
 /target
 **/*.rs.bk
+/rage-*-linux-musl-static
+/rage-*-apple-darwin

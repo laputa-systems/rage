@@ -34,15 +34,14 @@ proc linux_release(target: Str, test: Bool) -> Result[Unit, Error] {
 }
 
 proc macos_release(target: Str, test: Bool) -> Result[Unit, Error] {
-  env ({CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER: "clang"}) {
-    env ({RUSTFLAGS: "-Cpanic=abort"}) {
-      run_program("cargo", ["cargo", "clean", "-p", "rage", "--profile", "dist", "--target", target])?
-      run_program("cargo", ["cargo"] + RELEASE + ["--target", target])?
-    }
-    if test {
-      run_program("cargo", ["cargo"] + PLUGIN)?
-      run_program("cargo", ["cargo"] + TEST)?
-    }
+  # This adds to the target's flags in .cargo/config.toml, which RUSTFLAGS would replace.
+  env ({CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS: "-Cpanic=abort"}) {
+    run_program("cargo", ["cargo", "clean", "-p", "rage", "--profile", "dist", "--target", target])?
+    run_program("cargo", ["cargo"] + RELEASE + ["--target", target])?
+  }
+  if test {
+    run_program("cargo", ["cargo"] + PLUGIN)?
+    run_program("cargo", ["cargo"] + TEST)?
   }
   fp"target/{target}/dist/rage".copy(to: fp"rage-{target}", overwrite: true)?
 }

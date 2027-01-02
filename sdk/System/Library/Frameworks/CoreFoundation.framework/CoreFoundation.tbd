@@ -338,6 +338,7 @@ exports:
                '_CFTimeZoneGetName',
                '_CFTimeZoneGetSecondsFromGMT',
                '_CFTimeZoneGetTypeID',
+               '_CFTimeZoneResetSystem',
                '_CFURLCanBeDecomposed',
                '_CFURLClearResourcePropertyCache',
                '_CFURLClearResourcePropertyCacheForKey',
